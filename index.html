@@ -3,42 +3,76 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Patient Experience & Feedback</title>
+  <title>Patient Experience Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body {
       font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif;
-      background-color: #F4F7F6;
+      background: radial-gradient(circle at top, #E6F4F1 0%, #F4F7F6 45%, #EEF2F3 100%);
+      min-height: 100dvh;
       -webkit-tap-highlight-color: transparent;
     }
-    .card-shadow {
-      box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -2px rgba(15, 23, 42, 0.03);
+    .portal-card {
+      box-shadow: 0 20px 45px -12px rgba(6, 78, 59, 0.12), 0 4px 16px -4px rgba(15, 23, 42, 0.05);
+    }
+    .clinic-banner {
+      background: linear-gradient(135deg, #064E3B 0%, #0F766E 60%, #115E59 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .clinic-banner::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px);
+      background-size: 16px 16px;
+      pointer-events: none;
+    }
+    @keyframes stepSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-step {
+      animation: stepSlideIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
     @keyframes pulseSoft {
       0%, 100% { opacity: 1; }
-      50% { opacity: 0.5; }
+      50% { opacity: 0.45; }
     }
     .animate-pulse-soft {
       animation: pulseSoft 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between text-slate-800 antialiased">
+<body class="flex flex-col justify-between text-slate-800 antialiased selection:bg-emerald-100 selection:text-emerald-900">
 
   <!-- Top In-App Browser Notice -->
-  <div id="webviewBanner" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2.5 text-xs text-amber-900 text-center" data-i18n="webviewNotice">
+  <div id="webviewBanner" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2.5 text-xs text-amber-950 text-center" data-i18n="webviewNotice">
     For a seamless experience, tap the top-right <b>⋮</b> menu and select <b>"Open in Chrome"</b>.
   </div>
 
-  <main class="w-full max-w-md mx-auto px-4 py-6 flex-1 flex flex-col justify-center">
+  <main class="w-full max-w-md mx-auto px-4 py-5 sm:py-8 flex-1 flex flex-col justify-center">
 
-    <!-- Language Toggle Bar -->
-    <div class="flex justify-end mb-3">
-      <div class="inline-flex rounded-xl bg-white p-1 border border-slate-200/80 shadow-sm" role="group">
-        <button id="btnLangEn" onclick="setLanguage('en')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white transition-all">
+    <!-- Top Utility Bar: Brand Trust + Language Switcher -->
+    <div class="flex items-center justify-between mb-3 px-1">
+      <div class="flex items-center gap-1.5 text-xs font-semibold text-emerald-900/80">
+        <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+        </svg>
+        <span data-i18n="topTrust">Official Care Feedback</span>
+      </div>
+
+      <div class="inline-flex rounded-xl bg-white/90 backdrop-blur p-1 border border-emerald-900/10 shadow-sm" role="group">
+        <button id="btnLangEn" onclick="setLanguage('en')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-900 text-white transition-all">
           English
         </button>
         <button id="btnLangHi" onclick="setLanguage('hi')" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
@@ -47,19 +81,21 @@
       </div>
     </div>
 
-    <!-- Loading State -->
-    <div id="loadingCard" class="bg-white rounded-3xl p-7 card-shadow border border-slate-100 text-center">
-      <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-4 animate-pulse-soft">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-        </svg>
+    <!-- Loading Skeleton -->
+    <div id="loadingCard" class="bg-white rounded-3xl overflow-hidden portal-card border border-slate-100">
+      <div class="clinic-banner p-7 text-center">
+        <div class="w-16 h-16 rounded-2xl bg-white/15 mx-auto mb-3.5 animate-pulse-soft"></div>
+        <div class="h-6 bg-white/20 rounded-lg w-3/4 mx-auto mb-2 animate-pulse-soft"></div>
+        <div class="h-4 bg-white/15 rounded-lg w-1/2 mx-auto animate-pulse-soft"></div>
       </div>
-      <div class="h-5 bg-slate-200 rounded-lg w-3/4 mx-auto mb-2.5 animate-pulse-soft"></div>
-      <div class="h-4 bg-slate-100 rounded-lg w-1/2 mx-auto animate-pulse-soft"></div>
+      <div class="p-7 space-y-3">
+        <div class="h-16 bg-slate-100 rounded-2xl animate-pulse-soft"></div>
+        <div class="h-16 bg-slate-100 rounded-2xl animate-pulse-soft"></div>
+      </div>
     </div>
 
-    <!-- Error State -->
-    <div id="errorCard" class="hidden bg-white rounded-3xl p-7 card-shadow border border-slate-100 text-center">
+    <!-- Error Card -->
+    <div id="errorCard" class="hidden bg-white rounded-3xl p-7 portal-card border border-slate-100 text-center">
       <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-3">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
@@ -69,155 +105,195 @@
       <p id="errorMsg" class="text-sm text-slate-500 mt-1.5">Please scan the QR code at the reception desk again.</p>
     </div>
 
-    <!-- Main Container -->
-    <div id="appCard" class="hidden bg-white rounded-3xl p-6 sm:p-7 card-shadow border border-slate-100">
+    <!-- Main Portal Card -->
+    <div id="appCard" class="hidden bg-white rounded-3xl overflow-hidden portal-card border border-emerald-950/5">
 
-      <!-- Clinic Header -->
-      <div class="text-center pb-5 border-b border-slate-100">
-        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold mb-3">
-          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span data-i18n="verifiedBadge">Verified Patient Portal</span>
-        </div>
-        <h1 id="clinicName" class="text-xl sm:text-2xl font-bold text-slate-900 leading-tight">Clinic Name</h1>
-        <p id="doctorMeta" class="text-sm text-slate-500 mt-1">Doctor Name • Area</p>
-      </div>
+      <!-- Bespoke Clinic & Doctor Hero Header -->
+      <div class="clinic-banner px-6 pt-7 pb-6 text-center text-white">
+        <div class="relative z-10">
 
-      <!-- STEP 1: Experience Choice -->
-      <div id="stepChoice" class="pt-6">
-        <h2 class="text-center text-base font-semibold text-slate-900 mb-1" data-i18n="askTitle">How was your visit with us today?</h2>
-        <p class="text-center text-xs text-slate-500 mb-5" data-i18n="askSubtitle">Your feedback helps us maintain the highest standard of care.</p>
+          <!-- Official Clinic Logo (Shown if logo_url is valid) -->
+          <div id="clinicLogoWrap" class="hidden w-16 h-16 rounded-2xl bg-white p-1.5 mx-auto mb-3.5 shadow-lg border border-white/40 flex items-center justify-center overflow-hidden">
+            <img id="clinicLogoImg" src="" alt="Clinic Logo" class="w-full h-full object-contain rounded-xl" />
+          </div>
 
-        <div class="space-y-3.5">
-          <!-- Happy Button -->
-          <button onclick="selectHappy()" class="w-full group flex items-center justify-between p-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white transition-all shadow-md shadow-emerald-600/20 text-left">
-            <div class="flex items-center gap-3.5">
-              <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
-                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3zM7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3" />
-                </svg>
-              </div>
-              <div>
-                <div class="font-bold text-base leading-snug" data-i18n="happyTitle">Great Experience</div>
-                <div class="text-xs text-emerald-100" data-i18n="happySub">Satisfied with the consultation & care</div>
-              </div>
-            </div>
-            <svg class="w-5 h-5 text-emerald-200 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+          <!-- Fallback Monogram Badge (Shown if no logo or broken URL) -->
+          <div id="clinicMonogram" class="w-16 h-16 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 text-white font-extrabold text-xl tracking-wider flex items-center justify-center mx-auto mb-3.5 shadow-inner">
+            CL
+          </div>
+
+          <h1 id="clinicName" class="text-xl sm:text-2xl font-extrabold tracking-tight text-white leading-snug">
+            Clinic Name
+          </h1>
+
+          <!-- Doctor & Area Pill -->
+          <div class="mt-2.5 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-black/20 backdrop-blur-sm border border-white/15 text-xs sm:text-sm font-medium text-emerald-50">
+            <svg class="w-3.5 h-3.5 text-emerald-300 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
             </svg>
-          </button>
+            <span id="doctorMeta">Doctor Name • Area</span>
+          </div>
+        </div>
+      </div>
 
-          <!-- Unhappy Button -->
-          <button onclick="selectUnhappy()" class="w-full group flex items-center justify-between p-4 rounded-2xl bg-slate-50 hover:bg-slate-100 active:scale-[0.99] border border-slate-200 text-slate-800 transition-all text-left">
-            <div class="flex items-center gap-3.5">
-              <div class="w-11 h-11 rounded-xl bg-slate-200/70 text-slate-600 flex items-center justify-center shrink-0">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
-                </svg>
+      <!-- Card Body -->
+      <div class="p-5 sm:p-7">
+
+        <!-- STEP 1: Experience Choice -->
+        <div id="stepChoice" class="animate-step">
+          <div class="text-center mb-5">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900" data-i18n="askTitle">How was your visit with us today?</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1" data-i18n="askSubtitle">Your feedback helps us maintain the highest standard of care.</p>
+          </div>
+
+          <div class="space-y-3.5">
+            <!-- Happy Button -->
+            <button onclick="navigateTo('happy')" class="w-full group flex items-center justify-between p-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white transition-all shadow-lg shadow-emerald-700/20 text-left">
+              <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-xl bg-white/15 border border-white/15 flex items-center justify-center shrink-0">
+                  <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3zM7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3" />
+                  </svg>
+                </div>
+                <div>
+                  <div class="font-bold text-base leading-snug" data-i18n="happyTitle">Great Experience</div>
+                  <div class="text-xs text-emerald-100 mt-0.5" data-i18n="happySub">Satisfied with the consultation & care</div>
+                </div>
               </div>
-              <div>
-                <div class="font-bold text-base text-slate-800 leading-snug" data-i18n="unhappyTitle">Share a Concern</div>
-                <div class="text-xs text-slate-500" data-i18n="unhappySub">Send private feedback directly to the Doctor</div>
+              <svg class="w-5 h-5 text-emerald-200 group-hover:translate-x-0.5 transition-transform shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+              </svg>
+            </button>
+
+            <!-- Unhappy Button -->
+            <button onclick="navigateTo('unhappy')" class="w-full group flex items-center justify-between p-4 rounded-2xl bg-slate-50 hover:bg-slate-100/90 active:scale-[0.98] border border-slate-200/90 text-slate-800 transition-all text-left">
+              <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-xl bg-white border border-slate-200/80 text-slate-600 flex items-center justify-center shrink-0">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
+                  </svg>
+                </div>
+                <div>
+                  <div class="font-bold text-base text-slate-900 leading-snug" data-i18n="unhappyTitle">Share a Concern</div>
+                  <div class="text-xs text-slate-500 mt-0.5" data-i18n="unhappySub">Send private feedback directly to the Doctor</div>
+                </div>
+              </div>
+              <svg class="w-5 h-5 text-slate-400 group-hover:translate-x-0.5 transition-transform shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 2A: Happy Path -->
+        <div id="stepHappy" class="hidden animate-step">
+          <div class="flex items-center justify-between mb-3.5">
+            <button onclick="handleBackClick()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors" data-i18n="backBtn">
+              ← Back
+            </button>
+            <button onclick="regenerateReview()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-colors" data-i18n="refreshReviewBtn">
+              ↻ New Suggestion
+            </button>
+          </div>
+
+          <div class="bg-gradient-to-b from-emerald-50/90 to-teal-50/40 border border-emerald-200/70 rounded-2xl p-4 mb-4">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-[11px] font-bold text-emerald-900 uppercase tracking-wider" data-i18n="suggestedLabel">Suggested Review</span>
+              <div class="flex gap-0.5 text-amber-400">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
               </div>
             </div>
-            <svg class="w-5 h-5 text-slate-400 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+            <textarea id="reviewBox" rows="3" class="w-full bg-white rounded-xl p-3 text-base sm:text-sm text-slate-800 border border-emerald-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 resize-none leading-relaxed"></textarea>
+          </div>
+
+          <div class="flex items-center justify-center gap-2 text-xs text-slate-600 mb-4 bg-slate-50 border border-slate-100 py-2.5 px-3 rounded-xl text-center" data-i18n="stepsHint">
+            <span><b class="text-emerald-700">1.</b> Tap below</span>
+            <span>→</span>
+            <span><b class="text-emerald-700">2.</b> Select <b>5-Star</b> & <b>Paste</b> on Google</span>
+          </div>
+
+          <button id="copyGoBtn" onclick="copyAndRedirect()" class="w-full py-4 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-bold text-base shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2.5 transition-all">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
             </svg>
+            <span id="copyBtnText" data-i18n="copyGoBtn">Copy Review & Open Google</span>
           </button>
         </div>
-      </div>
 
-      <!-- STEP 2A: Happy Path -->
-      <div id="stepHappy" class="hidden pt-5">
-        <button onclick="goBack()" class="inline-flex items-center gap-1 text-xs font-medium text-slate-400 hover:text-slate-600 mb-3" data-i18n="backBtn">
-          ← Back
-        </button>
+        <!-- STEP 2B: Unhappy Path -->
+        <div id="stepUnhappy" class="hidden animate-step">
+          <button onclick="handleBackClick()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors mb-3" data-i18n="backBtn">
+            ← Back
+          </button>
 
-        <div class="bg-emerald-50/70 border border-emerald-100 rounded-2xl p-4 mb-4">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-semibold text-emerald-800 uppercase tracking-wider" data-i18n="suggestedLabel">Suggested Review</span>
-            <div class="flex text-amber-400">
-              <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-              <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-              <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-              <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-              <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900" data-i18n="concernTitle">Tell us about your concern</h2>
+          <p class="text-xs text-slate-500 mt-0.5 mb-4" data-i18n="concernSub">Your message goes directly to the Doctor so we can resolve this promptly.</p>
+
+          <form onsubmit="submitNegativeFeedback(event)" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="labelName">Full Name</label>
+              <input type="text" id="pName" required placeholder="e.g. Rahul Sharma" class="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600" />
             </div>
-          </div>
-          <textarea id="reviewBox" rows="3" class="w-full bg-white rounded-xl p-3 text-sm text-slate-700 border border-emerald-200/80 focus:outline-none focus:border-emerald-500 resize-none leading-relaxed"></textarea>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="labelPhone">Mobile Number</label>
+              <input type="tel" id="pPhone" required pattern="[0-9]{10}" maxlength="10" inputmode="numeric" placeholder="10-digit mobile number" class="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="labelIssue">Details of Your Concern</label>
+              <textarea id="pIssue" required rows="3" placeholder="Please describe what went wrong..." class="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 resize-none"></textarea>
+            </div>
+            <button type="submit" id="submitNegBtn" class="w-full py-3.5 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white font-semibold text-sm shadow-md transition-all" data-i18n="submitBtn">
+              Send Direct Message to Doctor
+            </button>
+          </form>
         </div>
 
-        <div class="flex items-center justify-center gap-2 text-xs text-slate-500 mb-4 bg-slate-50 py-2 px-3 rounded-xl text-center" data-i18n="stepsHint">
-          <span><b class="text-emerald-700">1.</b> Tap below</span>
-          <span>→</span>
-          <span><b class="text-emerald-700">2.</b> Select <b>5-Star</b> & <b>Paste</b> on Google</span>
-        </div>
-
-        <button id="copyGoBtn" onclick="copyAndRedirect()" class="w-full py-4 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2.5 transition-all">
-          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
-          </svg>
-          <span id="copyBtnText" data-i18n="copyGoBtn">Copy Review & Open Google</span>
-        </button>
-      </div>
-
-      <!-- STEP 2B: Unhappy Path -->
-      <div id="stepUnhappy" class="hidden pt-5">
-        <button onclick="goBack()" class="inline-flex items-center gap-1 text-xs font-medium text-slate-400 hover:text-slate-600 mb-3" data-i18n="backBtn">
-          ← Back
-        </button>
-
-        <h2 class="text-base font-bold text-slate-900" data-i18n="concernTitle">Tell us about your concern</h2>
-        <p class="text-xs text-slate-500 mt-0.5 mb-4" data-i18n="concernSub">Your message goes directly to the Doctor so we can resolve this promptly.</p>
-
-        <form onsubmit="submitNegativeFeedback(event)" class="space-y-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="labelName">Full Name</label>
-            <input type="text" id="pName" required placeholder="e.g. Rahul Sharma" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-600" />
+        <!-- STEP 3: Thank You Screen -->
+        <div id="stepThanks" class="hidden animate-step py-3 text-center">
+          <div class="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-3.5">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+            </svg>
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="labelPhone">Mobile Number</label>
-            <input type="tel" id="pPhone" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-600" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="labelIssue">Details of Your Concern</label>
-            <textarea id="pIssue" required rows="3" placeholder="Please describe what went wrong..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-600 resize-none"></textarea>
-          </div>
-          <button type="submit" id="submitNegBtn" class="w-full py-3.5 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm shadow-md transition-all" data-i18n="submitBtn">
-            Send Direct Message to Doctor
+          <h2 class="text-lg font-bold text-slate-900" data-i18n="thanksTitle">Thank You</h2>
+          <p id="thanksDesc" class="text-sm text-slate-600 mt-1.5 leading-relaxed">Your feedback has been sent directly to <b id="thanksDocName">the Doctor</b>. Our team will reach out to you shortly.</p>
+          <button onclick="handleBackClick()" class="mt-5 inline-flex items-center justify-center px-4 py-2 rounded-xl text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 transition-colors" data-i18n="doneHomeBtn">
+            Done
           </button>
-        </form>
-      </div>
-
-      <!-- STEP 3: Thank You Screen -->
-      <div id="stepThanks" class="hidden pt-6 text-center">
-        <div class="w-14 h-14 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3">
-          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-          </svg>
         </div>
-        <h2 class="text-lg font-bold text-slate-900" data-i18n="thanksTitle">Thank You</h2>
-        <p id="thanksDesc" class="text-sm text-slate-600 mt-1.5 leading-relaxed">Your feedback has been sent directly to <b id="thanksDocName">the Doctor</b>. Our team will reach out to you shortly.</p>
-      </div>
 
+      </div>
     </div>
   </main>
 
-  <footer class="text-center py-4 text-[11px] text-slate-400" data-i18n="footerText">
+  <footer class="text-center py-4 text-[11px] font-medium text-slate-400" data-i18n="footerText">
     Verified Patient Experience System
   </footer>
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwQPwr4Lti4l1Vu0k4Kl9Bx_V5s3p9dPH_19-_1CiHnaNWNujGn6ChU4QNo2WXrMFOJ/exec";
+    // =========================================================
+    // 1. PASTE YOUR GOOGLE SHEET ID BELOW
+    // =========================================================
+    const SHEET_ID = "1buOjU95_0llCb8Ccb9ixnoUV9QaxLqEx_MOQXLdNkvs";
+
+    // =========================================================
+    // 2. APPS SCRIPT URL (Logs & Negative Alerts)
+    // =========================================================
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzVOyTGt7mNVv2sCJi2iceA7m4KbYed6aTyyKeMP8Cw_fla1413q_jLWdf2X7GQ7gUs/exec";
 
     let clinicData = null;
     let currentLang = "en";
-    let loadCompleted = false;
+    let currentStep = "choice";
 
     const TRANSLATIONS = {
       en: {
         webviewNotice: 'For a seamless experience, tap the top-right <b>⋮</b> menu and select <b>"Open in Chrome"</b>.',
+        topTrust: "Official Care Feedback",
         errorTitle: "Unable to Load Clinic Portal",
-        verifiedBadge: "Verified Patient Portal",
         askTitle: "How was your visit with us today?",
         askSubtitle: "Your feedback helps us maintain the highest standard of care.",
         happyTitle: "Great Experience",
@@ -225,6 +301,7 @@
         unhappyTitle: "Share a Concern",
         unhappySub: "Send private feedback directly to the Doctor",
         backBtn: "← Back",
+        refreshReviewBtn: "↻ New Suggestion",
         suggestedLabel: "Suggested Review",
         stepsHint: '<span><b class="text-emerald-700">1.</b> Tap below</span><span>→</span><span><b class="text-emerald-700">2.</b> Select <b>5-Star</b> & <b>Paste</b> on Google</span>',
         copyGoBtn: "Copy Review & Open Google",
@@ -240,12 +317,13 @@
         submitBtn: "Send Direct Message to Doctor",
         submittingBtn: "Sending to Doctor...",
         thanksTitle: "Thank You",
+        doneHomeBtn: "Done",
         footerText: "Verified Patient Experience System"
       },
       hi: {
         webviewNotice: 'बेहतर अनुभव के लिए ऊपर दाईं ओर <b>⋮</b> मेनू दबाएं और <b>"Open in Chrome"</b> चुनें।',
+        topTrust: "आधिकारिक रोगी प्रतिक्रिया",
         errorTitle: "क्लिनिक पोर्टल लोड नहीं हो सका",
-        verifiedBadge: "सत्यापित रोगी पोर्टल",
         askTitle: "आज का आपका अनुभव कैसा रहा?",
         askSubtitle: "आपका सुझाव हमें बेहतर चिकित्सा सेवा प्रदान करने में मदद करता है।",
         happyTitle: "बहुत अच्छा अनुभव",
@@ -253,6 +331,7 @@
         unhappyTitle: "समस्या या सुझाव साझा करें",
         unhappySub: "अपनी बात सीधे डॉक्टर तक पहुँचाएं",
         backBtn: "← वापस जाएं",
+        refreshReviewBtn: "↻ नया सुझाव",
         suggestedLabel: "सुझाया गया रिव्यू",
         stepsHint: '<span><b class="text-emerald-700">1.</b> नीचे बटन दबाएं</span><span>→</span><span><b class="text-emerald-700">2.</b> Google पर <b>5-स्टार</b> चुनें और <b>पेस्ट</b> करें</span>',
         copyGoBtn: "रिव्यू कॉपी करें और Google खोलें",
@@ -268,9 +347,55 @@
         submitBtn: "डॉक्टर को सीधा संदेश भेजें",
         submittingBtn: "संदेश भेजा जा रहा है...",
         thanksTitle: "धन्यवाद",
+        doneHomeBtn: "पूर्ण",
         footerText: "सत्यापित रोगी अनुभव प्रणाली"
       }
     };
+
+    function getMonogram(name) {
+      const clean = (name || "CL").replace(/[^a-zA-Z\s]/g, "").trim();
+      const parts = clean.split(/\s+/).filter(Boolean);
+      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+      return clean.slice(0, 2).toUpperCase() || "CL";
+    }
+
+    // Automatically converts Google Drive share URLs into direct renderable image URLs
+    function normalizeLogoUrl(rawUrl) {
+      if (!rawUrl) return "";
+      const url = rawUrl.trim();
+      const driveMatch = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([a-zA-Z0-9_-]+)/);
+      if (driveMatch && driveMatch[1]) {
+        return `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w400`;
+      }
+      return url;
+    }
+
+    function applyClinicLogo(logoUrl, clinicName) {
+      const monogramEl = document.getElementById("clinicMonogram");
+      const logoWrapEl = document.getElementById("clinicLogoWrap");
+      const logoImgEl = document.getElementById("clinicLogoImg");
+
+      monogramEl.textContent = getMonogram(clinicName);
+      const resolvedUrl = normalizeLogoUrl(logoUrl);
+
+      if (!resolvedUrl) {
+        logoWrapEl.classList.add("hidden");
+        monogramEl.classList.remove("hidden");
+        return;
+      }
+
+      logoImgEl.onload = () => {
+        monogramEl.classList.add("hidden");
+        logoWrapEl.classList.remove("hidden");
+      };
+
+      logoImgEl.onerror = () => {
+        logoWrapEl.classList.add("hidden");
+        monogramEl.classList.remove("hidden");
+      };
+
+      logoImgEl.src = resolvedUrl;
+    }
 
     function setLanguage(lang) {
       currentLang = lang;
@@ -279,10 +404,10 @@
       const btnEn = document.getElementById("btnLangEn");
       const btnHi = document.getElementById("btnLangHi");
       if (lang === "en") {
-        btnEn.className = "px-3 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white transition-all";
+        btnEn.className = "px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-900 text-white transition-all";
         btnHi.className = "px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all";
       } else {
-        btnHi.className = "px-3 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white transition-all";
+        btnHi.className = "px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-900 text-white transition-all";
         btnEn.className = "px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all";
       }
 
@@ -301,46 +426,133 @@
         : `Your feedback has been sent directly to <b>${docName}</b>. Our team will reach out to you shortly.`;
     }
 
+    function renderStep(step) {
+      currentStep = step;
+      document.getElementById("stepChoice").classList.toggle("hidden", step !== "choice");
+      document.getElementById("stepHappy").classList.toggle("hidden", step !== "happy");
+      document.getElementById("stepUnhappy").classList.toggle("hidden", step !== "unhappy");
+      document.getElementById("stepThanks").classList.toggle("hidden", step !== "thanks");
+    }
+
+    function navigateTo(step, replace = false) {
+      renderStep(step);
+      if (replace) {
+        window.history.replaceState({ step }, "");
+      } else {
+        window.history.pushState({ step }, "");
+      }
+    }
+
+    function handleBackClick() {
+      if (window.history.state && window.history.state.step && window.history.state.step !== "choice") {
+        window.history.back();
+      } else {
+        renderStep("choice");
+      }
+    }
+
+    window.addEventListener("popstate", (event) => {
+      const targetStep = (event.state && event.state.step) ? event.state.step : "choice";
+      renderStep(targetStep);
+    });
+
+    function buildReviewText(clinic) {
+      const kwList = clinic.keywords.split(",").map(k => k.trim()).filter(Boolean);
+      const kw1 = kwList[0] || "consultation";
+      const kw2 = kwList[1] || kw1;
+      const templates = [
+        `Had a wonderful experience at ${clinic.clinic_name} in ${clinic.area}. ${clinic.doctor_name} explained everything clearly and the ${kw1} was completely smooth. Highly recommended!`,
+        `Very clean clinic and polite staff at ${clinic.clinic_name}. Visited ${clinic.doctor_name} in ${clinic.area} for ${kw2} and got great results. Truly satisfied with the care.`,
+        `One of the best clinics in ${clinic.area}. ${clinic.doctor_name} listens patiently and gives honest advice. Thank you ${clinic.clinic_name} team for such a comfortable visit!`,
+        `Very professional care by ${clinic.doctor_name} at ${clinic.clinic_name}, ${clinic.area}. My ${kw1} went really well without any hassle. Definitely recommend visiting here.`,
+        `Great doctor and well-managed clinic in ${clinic.area}. ${clinic.doctor_name} took time to understand my concern and guided me properly for ${kw2}.`
+      ];
+      return templates[Math.floor(Math.random() * templates.length)];
+    }
+
+    function regenerateReview() {
+      if (!clinicData) return;
+      document.getElementById("reviewBox").value = buildReviewText(clinicData);
+    }
+
     const ua = navigator.userAgent || "";
     if (/Paytm|PhonePe|FBAN|FBAV|Instagram|wv/i.test(ua)) {
       document.getElementById("webviewBanner").classList.remove("hidden");
     }
 
-    // CORS-free JSONP Callback Handler
-    window.onClinicLoaded = function(data) {
-      loadCompleted = true;
-      if (!data || data.status !== "success" || !data.clinic) {
-        showError(`Backend error: ${(data && data.message) || "Clinic ID not found in Google Sheet."}`);
+    window.addEventListener("DOMContentLoaded", async () => {
+      window.history.replaceState({ step: "choice" }, "");
+
+      const params = new URLSearchParams(window.location.search);
+      const clinicId = (params.get("c") || "demo-clinic").trim().toLowerCase();
+
+      if (!SHEET_ID || SHEET_ID.includes("PASTE_YOUR")) {
+        showError("Configuration pending: Please paste your Google Sheet ID in index.html.");
         return;
       }
 
-      clinicData = data.clinic;
-      document.getElementById("clinicName").textContent = clinicData.clinic_name;
-      document.getElementById("doctorMeta").textContent = `${clinicData.doctor_name} • ${clinicData.area}`;
-      document.getElementById("reviewBox").value = data.suggested_review;
-      setLanguage(currentLang);
+      try {
+        const sheetUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=Clinics`;
+        const res = await fetch(sheetUrl);
+        const rawText = await res.text();
 
-      document.getElementById("loadingCard").classList.add("hidden");
-      document.getElementById("appCard").classList.remove("hidden");
-    };
-
-    window.addEventListener("DOMContentLoaded", () => {
-      const params = new URLSearchParams(window.location.search);
-      const clinicId = params.get("c") || "demo-clinic";
-
-      const script = document.createElement("script");
-      script.src = `${SCRIPT_URL}?c=${encodeURIComponent(clinicId)}&callback=onClinicLoaded`;
-      script.onerror = function() {
-        loadCompleted = true;
-        showError("Permission error: In Apps Script, go to Deploy > Manage deployments > Edit > set 'Who has access' to 'Anyone' > select 'New version' > Deploy.");
-      };
-      document.body.appendChild(script);
-
-      setTimeout(() => {
-        if (!loadCompleted) {
-          showError("Request timed out. Please check your internet connection or Apps Script deployment.");
+        if (!rawText.includes("google.visualization.Query.setResponse")) {
+          showError("Google Sheet is private. Click Share > General access > Anyone with the link (Viewer).");
+          return;
         }
-      }, 10000);
+
+        const jsonStr = rawText.substring(rawText.indexOf("{"), rawText.lastIndexOf("}") + 1);
+        const parsed = JSON.parse(jsonStr);
+        const rows = (parsed.table && parsed.table.rows) || [];
+
+        const getCell = (r, idx) => (r.c && r.c[idx] && r.c[idx].v != null) ? String(r.c[idx].v).trim() : "";
+
+        let foundRow = null;
+        let firstValidRow = null;
+
+        for (const r of rows) {
+          const id = getCell(r, 0).toLowerCase();
+          if (!id || id === "clinic_id") continue;
+          if (!firstValidRow && getCell(r, 1)) firstValidRow = r;
+          if (id === clinicId) {
+            foundRow = r;
+            break;
+          }
+        }
+
+        if (!foundRow && clinicId === "demo-clinic") {
+          foundRow = firstValidRow;
+        }
+
+        if (!foundRow) {
+          showError(`Clinic ID "${clinicId}" not found in Google Sheet.`);
+          return;
+        }
+
+        clinicData = {
+          clinic_id: getCell(foundRow, 0) || "demo-clinic",
+          clinic_name: getCell(foundRow, 1) || "Demo Clinic",
+          doctor_name: getCell(foundRow, 2) || "Doctor",
+          area: getCell(foundRow, 3) || "City",
+          keywords: getCell(foundRow, 4) || "consultation, treatment",
+          google_review_url: getCell(foundRow, 5) || "https://www.google.com",
+          doctor_whatsapp: getCell(foundRow, 6),
+          status: getCell(foundRow, 7).toLowerCase(),
+          logo_url: getCell(foundRow, 8)
+        };
+
+        document.title = `${clinicData.clinic_name} — Patient Feedback`;
+        applyClinicLogo(clinicData.logo_url, clinicData.clinic_name);
+        document.getElementById("clinicName").textContent = clinicData.clinic_name;
+        document.getElementById("doctorMeta").textContent = `${clinicData.doctor_name} • ${clinicData.area}`;
+        document.getElementById("reviewBox").value = buildReviewText(clinicData);
+        setLanguage(currentLang);
+
+        document.getElementById("loadingCard").classList.add("hidden");
+        document.getElementById("appCard").classList.remove("hidden");
+      } catch (err) {
+        showError("Unable to read Google Sheet. Ensure Sheet is shared as 'Anyone with the link'.");
+      }
     });
 
     function showError(msg) {
@@ -349,23 +561,7 @@
       document.getElementById("errorCard").classList.remove("hidden");
     }
 
-    function selectHappy() {
-      document.getElementById("stepChoice").classList.add("hidden");
-      document.getElementById("stepHappy").classList.remove("hidden");
-    }
-
-    function selectUnhappy() {
-      document.getElementById("stepChoice").classList.add("hidden");
-      document.getElementById("stepUnhappy").classList.remove("hidden");
-    }
-
-    function goBack() {
-      document.getElementById("stepHappy").classList.add("hidden");
-      document.getElementById("stepUnhappy").classList.add("hidden");
-      document.getElementById("stepChoice").classList.remove("hidden");
-    }
-
-    function copyTextFallback(text) {
+    function copyTextFallback() {
       const box = document.getElementById("reviewBox");
       box.select();
       box.setSelectionRange(0, 99999);
@@ -383,10 +579,10 @@
         try {
           await navigator.clipboard.writeText(reviewText);
         } catch (e) {
-          copyTextFallback(reviewText);
+          copyTextFallback();
         }
       } else {
-        copyTextFallback(reviewText);
+        copyTextFallback();
       }
 
       btnText.textContent = TRANSLATIONS[currentLang].copyingBtn;
@@ -434,8 +630,10 @@
         });
       } catch (err) {}
 
-      document.getElementById("stepUnhappy").classList.add("hidden");
-      document.getElementById("stepThanks").classList.remove("hidden");
+      btn.disabled = false;
+      btn.textContent = TRANSLATIONS[currentLang].submitBtn;
+      e.target.reset();
+      navigateTo("thanks", true);
     }
   </script>
 </body>
